@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERDANT — Privacy Governance Platform</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Overlay / Sign-In Screen -->
+  <div id="login-screen" class="login-screen hidden" role="dialog" aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo-wrap">
+          <img src="/logo.svg" alt="VERDANT logo" width="38" height="38" />
+        </div>
+        <div>
+          <h1 id="login-title">VERDANT</h1>
+          <p class="login-subtitle">Privacy Governance Platform</p>
+        </div>
+      </div>
+      <p class="login-tagline">Your Data. Your Choice. Your Control.</p>
+      <p class="login-desc">
+        Sign in to manage granular user permissions, handle personal-data deletion requests, review suspicious access logs, and verify audit history.
+      </p>
+
+      <div id="login-error" class="alert alert-danger hidden" role="alert"></div>
+
+      <form id="login-form" class="login-form">
+        <label class="field">
+          <span>Email address</span>
+          <input id="login-email" type="email" autocomplete="username" placeholder="officer@verdant.local" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        </label>
+        <button type="submit" id="login-submit" class="btn btn-primary btn-block">Sign in to VERDANT</button>
+      </form>
+
+      <div class="demo-accounts">
+        <div class="demo-accounts-label">Synthetic demo accounts (local evaluation only)</div>
+        <div class="demo-grid">
+          <button type="button" class="demo-pill" data-email="officer@verdant.local" data-pwd="VerdantOfficer!2026">
+            <strong>Privacy Officer</strong>
+            <span>officer@verdant.local</span>
+          </button>
+          <button type="button" class="demo-pill" data-email="admin@verdant.local" data-pwd="VerdantAdmin!2026">
+            <strong>System Admin</strong>
+            <span>admin@verdant.local</span>
+          </button>
+          <button type="button" class="demo-pill" data-email="ananya.kulkarni402@example.com" data-pwd="User402!2026">
+            <strong>Demo User (user_402)</strong>
+            <span>ananya.kulkarni402@example.com</span>
+          </button>
+          <button type="button" class="demo-pill" data-email="staff_1@verdant.local" data-pwd="StaffSupport!2026">
+            <strong>Support Staff</strong>
+            <span>staff_1@verdant.local</span>
+          </button>
+        </div>
+      </div>
+      <p class="login-footnote">All customer records in this platform are synthetic sample data. Outputs provide operational guidance, not legal compliance certification.</p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <img src="/logo.svg" alt="VERDANT logo" width="32" height="32" />
+        <div class="brand-text">
+          <span class="brand-name">VERDANT</span>
+          <span class="brand-sub">Privacy Governance</span>
+        </div>
+        <button id="sidebar-close" class="icon-btn sidebar-close" aria-label="Close menu">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <a href="#/overview" class="nav-item" data-route="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </a>
+        <a href="#/users" class="nav-item" data-route="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>User Management</span>
+        </a>
+        <a href="#/consents" class="nav-item" data-route="consents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l7.5 3.3v6.2c0 4.9-3.2 9-7.5 10.5-4.3-1.5-7.5-5.6-7.5-10.5V6.3L12 3z"/></svg>
+          <span>Consent Management</span>
+        </a>
+        <a href="#/erasure" class="nav-item" data-route="erasure">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          <span>Data Erasure</span>
+        </a>
+        <a href="#/breaches" class="nav-item" data-route="breaches">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Privacy Breaches</span>
+        </a>
+        <a href="#/audit" class="nav-item" data-route="audit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Audit Trail</span>
+        </a>
+        <a href="#/reports" class="nav-item" data-route="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Reports</span>
+        </a>
+        <a href="#/settings" class="nav-item" data-route="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-tagline">Your Data. Your Choice.<br/>Your Control.</div>
+        <div class="sidebar-env">Synthetic Demo Dataset</div>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="icon-btn menu-toggle" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Overview</h1>
+            <p id="page-subtitle" class="page-subtitle">Live privacy health across your connected application</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="quick-user402-btn" class="btn btn-soft btn-sm" title="Jump to demonstration user Ananya Kulkarni">Demo: user_402</button>
+          <button id="notif-btn" class="icon-btn notif-btn" title="Notifications" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="notif-badge" class="notif-badge hidden">0</span>
+          </button>
+          <div class="account-chip">
+            <div class="account-info">
+              <span id="account-name" class="account-name">Loading...</span>
+              <span id="account-role" class="account-role"></span>
+            </div>
+            <button id="logout-btn" class="btn btn-outline btn-sm">Sign out</button>
+          </div>
+        </div>
+      </header>
+
+      <main id="view-root" class="view-root" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <!-- Modal container -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Confirm action</h3>
+        <button id="modal-close" class="icon-btn" aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Notifications Drawer -->
+  <aside id="notif-drawer" class="drawer hidden" aria-label="User notifications">
+    <div class="drawer-header">
+      <div>
+        <h3>Notifications</h3>
+        <p class="muted">Plain-language privacy alerts and updates</p>
+      </div>
+      <button id="notif-close" class="icon-btn" aria-label="Close notifications">&times;</button>
+    </div>
+    <div id="notif-list" class="drawer-body"></div>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>

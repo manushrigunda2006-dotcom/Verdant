@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Vercel local metadata
+.vercel/
+seed_app/.vercel/
+
+# Environment files / secrets
+.env
+.env.*
+
+# Pre-integration local backup archive (keep outside git history)
+/backups/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+.verdant_tmp_*
