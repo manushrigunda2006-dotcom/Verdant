@@ -1255,6 +1255,20 @@ function renderErasureWizardTab(container) {
     renderErasureWizardTab(container);
   });
 
+  document.getElementById("er-open-cert-html")?.addEventListener("click", () => {
+    openPrintableCertificate(wz.result?.certificate || window._lastVerdantCert);
+  });
+  document.getElementById("er-dl-cert-json")?.addEventListener("click", () => {
+    const cert = wz.result?.certificate || window._lastVerdantCert;
+    if (!cert) return;
+    const blob = new Blob([JSON.stringify(cert, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${cert.certificate_id}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
   document.getElementById("er-preview-btn")?.addEventListener("click", async () => {
     try {
       const prev = await api("/api/verdant/erasure/preview", {
@@ -1380,16 +1394,101 @@ function renderDiscoveryPanel(disc, preview) {
   `;
 }
 
+function openPrintableCertificate(cert) {
+  if (!cert) return toast("Certificate data unavailable.", "error");
+  const ver = cert.verification_result || {};
+  const passed = Boolean(ver.passed);
+  const actions = cert.actions_summary || [];
+  const limitations = cert.limitations || [];
+  const cats = cert.categories_erased_or_anonymized || [];
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VERDANT Erasure Certificate — ${esc(cert.certificate_id)}</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;padding:30px 16px;background:#E9DFC9;color:#30362D;font-family:'DM Sans',system-ui,-apple-system,sans-serif;line-height:1.5}
+  .bar{max-width:860px;margin:0 auto 14px;display:flex;justify-content:flex-end;gap:8px}
+  .btn{border:1px solid #C9C1AD;background:#F7F3E9;color:#30362D;padding:8px 15px;border-radius:8px;font-weight:500;cursor:pointer;font-size:13px}
+  .btn-p{background:#344936;color:#F7F3E9;border-color:#344936}
+  .cert{max-width:860px;margin:0 auto;background:#F7F3E9;border:2px solid #344936;border-radius:16px;padding:36px 40px}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:18px;border-bottom:2px solid #DED8C9;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:48px;height:48px;border-radius:12px;background:#344936;display:flex;align-items:center;justify-content:center}
+  .stamp{padding:7px 14px;border-radius:999px;font-weight:600;font-size:12.5px;background:${passed ? "#DCE8D0" : "#F3E6CE"};color:${passed ? "#344936" : "#8A5B19"};border:1px solid ${passed ? "#9CB585" : "#DEC089"}}
+  .notice{background:#F3E6CE;border:1px solid #E3CAA0;color:#6E4915;padding:10px 14px;border-radius:8px;font-size:12.5px;margin:14px 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+  .box{background:#FFFDF8;border:1px solid #DED8C9;border-radius:8px;padding:10px 13px}
+  .lbl{font-size:11px;color:#77796F;text-transform:uppercase;letter-spacing:.04em}.val{font-size:13.5px;font-weight:600;margin-top:2px;word-break:break-all}
+  h2{font-size:15px;color:#344936;border-bottom:1px solid #DED8C9;padding-bottom:5px;margin:20px 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:12px;padding:3px 9px;border-radius:6px;background:#DCE8D0;color:#344936;font-weight:500}
+  .sum{background:${passed ? "#DCE8D0" : "#F3E6CE"};border:1px solid ${passed ? "#B5CA9F" : "#E3CAA0"};padding:12px 14px;border-radius:8px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#FFFDF8;border:1px solid #DED8C9}
+  th,td{padding:8px 10px;border-bottom:1px solid #EAE3D2;text-align:left;vertical-align:top}th{background:#F1EBD9;color:#55594E}
+  .foot{margin-top:24px;padding-top:14px;border-top:1px solid #DED8C9;font-size:11.5px;color:#77796F;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media print{body{background:#fff;padding:0}.bar{display:none}.cert{border-radius:0}}
+  @media(max-width:640px){.cert{padding:20px 16px}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="bar"><button class="btn btn-p" onclick="window.print()">Print / Save as PDF</button><button class="btn" onclick="window.close()">Close</button></div>
+<article class="cert">
+  <div class="head">
+    <div class="brand">
+      <div class="logo"><svg width="28" height="28" viewBox="0 0 40 40" fill="none"><path d="M20 3.5L6.5 9.2v10.1c0 8.5 5.7 15.6 13.5 17.7 7.8-2.1 13.5-9.2 13.5-17.7V9.2L20 3.5z" fill="#78945B" fill-opacity="0.28" stroke="#DCE8D0" stroke-width="2"/><path d="M26.5 13.2c-6.8.2-11.2 4.1-11.9 10.6 5.9-.5 10.2-3.9 11.9-10.6z" fill="#DCE8D0"/></svg></div>
+      <div><h1 style="margin:0;font-size:21px;color:#344936;letter-spacing:.04em">VERDANT</h1><div style="font-size:12.5px;color:#686C61">Privacy Governance Platform &middot; Your Data. Your Choice. Your Control.</div></div>
+    </div>
+    <div class="stamp">${passed ? "&#10003; Verified Complete" : "&#9888; Review Required"}</div>
+  </div>
+  <h1 style="margin:20px 0 4px;font-size:23px;color:#344936">Technical Erasure Record</h1>
+  <div class="notice"><strong>${esc(cert.document_type || "Technical Erasure Record (NOT a legal compliance certification)")}.</strong> ${esc(cert.disclaimer || "")}</div>
+  <div class="grid">
+    <div class="box"><div class="lbl">Certificate ID</div><div class="val">${esc(cert.certificate_id)}</div></div>
+    <div class="box"><div class="lbl">Request Reference</div><div class="val">${esc(cert.request_ref)}</div></div>
+    <div class="box"><div class="lbl">User Reference</div><div class="val">${esc(cert.user_reference)}</div></div>
+    <div class="box"><div class="lbl">Executed By</div><div class="val">${esc(cert.executed_by)}</div></div>
+    <div class="box"><div class="lbl">Request Date (UTC)</div><div class="val">${esc(cert.requested_at)}</div></div>
+    <div class="box"><div class="lbl">Completion Date (UTC)</div><div class="val">${esc(cert.completed_at)}</div></div>
+    <div class="box"><div class="lbl">Storage Locations Inspected</div><div class="val">${esc(cert.storage_locations_inspected || actions.length)} locations</div></div>
+    <div class="box"><div class="lbl">Verification Fingerprint</div><div class="val">${esc(cert.identifier_verification_fingerprint)}</div></div>
+  </div>
+  <h2>Verification Result</h2>
+  <div class="sum"><strong>${esc(ver.summary || "")}</strong><div style="font-size:12px;color:#555;margin-top:3px">Remaining modifiable PII records: ${esc(ver.remaining_modifiable_pii_records ?? 0)}</div></div>
+  <h2>Data Categories Erased or Anonymised</h2>
+  <div class="chips">${cats.map((c) => `<span class="chip">${esc(c.replace(/_/g, " "))}</span>`).join("") || "None"}</div>
+  <h2>Storage Locations Inspected (${actions.length})</h2>
+  <table><thead><tr><th>Location</th><th>Action</th><th>Records</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+    ${actions.map((a) => `<tr><td><strong>${esc(a.location_label)}</strong></td><td>${esc(String(a.action_type || "").replace(/_/g, " "))}</td><td>${esc(a.records_affected)}</td><td>${esc(a.status)}</td><td>${esc(a.notes)}</td></tr>`).join("")}
+  </tbody></table>
+  <h2>Known Limitations &amp; Retained Records</h2>
+  <ul style="font-size:12.5px;color:#55594E;padding-left:18px;margin:0">${limitations.map((l) => `<li style="margin-bottom:5px"><strong>${esc(l.area)}:</strong> ${esc(l.reason)}</li>`).join("")}</ul>
+  <div class="foot"><span>Generated by VERDANT Privacy Governance Platform</span><span>Operational evidence only &mdash; not legal compliance certification</span></div>
+</article></body></html>`;
+  const w = window.open("", "_blank");
+  if (w) {
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  } else {
+    const blob = new Blob([html], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${cert.certificate_id}.html`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+}
+
 function renderErasureResultPanel(res) {
   const cert = res.certificate;
+  window._lastVerdantCert = cert;
   return `
     <div class="card">
-      <div class="alert ${res.verification.passed ? "alert-green" : "alert-amber"} mb-3">
+      <div class="alert ${res.verification.passed ? "alert-green" : "alert-amber"} mb-3" style="flex-wrap:wrap">
         <div>
           <strong>${res.verification.passed ? "Erasure Verified Complete" : "Erasure Completed with Remaining Items"}</strong>
           <div class="text-sm mt-1">${esc(res.verification.summary)}</div>
         </div>
-        <a class="btn btn-forest btn-sm" href="/api/verdant/erasure/certificate/${esc(res.certificate_id)}?format=download">Download Certificate (JSON)</a>
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-forest btn-sm" id="er-open-cert-html">View / Print Certificate (PDF)</button>
+          <button type="button" class="btn btn-soft btn-sm" id="er-dl-cert-json">Download JSON</button>
+        </div>
       </div>
 
       <div class="kv-grid mb-3">
@@ -1455,7 +1554,7 @@ function renderErasureHistoryTab(container, requests) {
                 <td class="text-xs">${esc(r.requested_by)}</td>
                 <td class="text-xs muted">${esc(fmtDate(r.requested_at))}</td>
                 <td class="text-xs muted">${esc(fmtDate(r.completed_at))}</td>
-                <td>${r.certificate_id ? `<a class="btn btn-soft btn-sm" href="/api/verdant/erasure/certificate/${esc(r.certificate_id)}?format=download">${esc(r.certificate_id)}</a>` : `<span class="muted text-xs">—</span>`}</td>
+                <td>${r.certificate_id ? `<div class="flex gap-1 flex-wrap"><a class="btn btn-forest btn-sm" target="_blank" href="/api/verdant/erasure/certificate/${esc(r.certificate_id)}?format=html">View / Print</a><a class="btn btn-soft btn-sm" href="/api/verdant/erasure/certificate/${esc(r.certificate_id)}?format=download">JSON</a></div>` : `<span class="muted text-xs">—</span>`}</td>
               </tr>`).join("")}
           </tbody>
         </table>
@@ -2134,6 +2233,20 @@ async function renderSettings(root) {
         </div>
 
         <div class="flex" style="flex-direction:column;gap:18px">
+          <div class="card">
+            <h3 class="card-title mb-2">Database &amp; MySQL Export</h3>
+            <p class="text-sm muted">
+              Active database engine: <strong>SQLite</strong> (<code>shop.db</code> locally; ephemeral <code>/tmp</code> runtime copy on Vercel serverless).
+            </p>
+            <p class="text-xs muted mt-2">
+              Download a MySQL 8.0 compatible schema and data script (<code>.sql</code>) containing all core and VERDANT governance tables for MySQL Workbench, phpMyAdmin, Aiven, or Railway MySQL. Password hashes and active session tokens are excluded for security.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <a class="btn btn-primary btn-sm" href="/api/verdant/database/export-mysql">Download MySQL Dump (.sql)</a>
+              <a class="btn btn-outline btn-sm" href="/api/verdant/database/export-mysql?data=0">Schema Only (.sql)</a>
+            </div>
+          </div>
+
           <div class="card">
             <h3 class="card-title mb-2">Security &amp; Known Limitations</h3>
             ${fLimits.length === 0 ? `<div class="muted text-sm">No limitations matched &ldquo;${esc(state.settingsSearch)}&rdquo;.</div>` : `

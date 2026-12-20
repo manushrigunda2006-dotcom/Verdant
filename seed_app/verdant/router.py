@@ -55,6 +55,8 @@ from .erasure_service import (
 )
 from .notification_service import list_notifications, mark_read
 from .reporting_service import generate_report, to_csv
+from .certificate_renderer import render_certificate_html
+from .sql_export_service import generate_mysql_dump
 
 STATIC_DIR = os.path.join(SOURCE_DIR, "static")
 SESSION_COOKIE_NAME = "verdant_session"
@@ -737,7 +739,25 @@ def dispatch(handler: Any, method: str) -> None:
             if acct["role"] == "user" and cert.get("user_reference") != acct.get("linked_user_id"):
                 _send_json(handler, 403, {"error": "Access denied."})
                 return
-            if qs.get("format", [""])[0] == "download":
+            fmt = (qs.get("format", ["json"])[0] or "json").lower()
+            if fmt == "html":
+                _send_text(
+                    handler,
+                    200,
+                    render_certificate_html(cert),
+                    content_type="text/html; charset=utf-8",
+                )
+                return
+            if fmt == "html_download":
+                _send_text(
+                    handler,
+                    200,
+                    render_certificate_html(cert),
+                    content_type="text/html; charset=utf-8",
+                    filename=f"{cert['certificate_id']}.html",
+                )
+                return
+            if fmt == "download":
                 _send_text(
                     handler,
                     200,
@@ -747,6 +767,21 @@ def dispatch(handler: Any, method: str) -> None:
                 )
                 return
             _send_json(handler, 200, cert)
+            return
+
+        if method == "GET" and path == "/api/verdant/database/export-mysql":
+            acct = _require_privileged(handler)
+            if not acct:
+                return
+            include_data = (qs.get("data", ["1"])[0] or "1") != "0"
+            dump_sql = generate_mysql_dump(include_data=include_data)
+            _send_text(
+                handler,
+                200,
+                dump_sql,
+                content_type="application/sql; charset=utf-8",
+                filename="verdant_mysql.sql",
+            )
             return
 
         if method == "GET" and path == "/api/verdant/retention":
